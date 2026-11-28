@@ -17,6 +17,22 @@ use crate::open_request::OPEN_FOLDER_FLAG;
 
 pub(crate) const NEW_WINDOW_FLAG: &str = "--new-window";
 
+/// The refusal an extra window gives for work that belongs to the first one.
+pub(crate) const FIRST_WINDOW_ONLY: &str =
+    "Only the first Oleafly window can do this. Switch to that window and try again.";
+
+/// Lets the page know it runs in an extra window, so it leaves update checks
+/// to the first one.
+pub(crate) const INIT_SCRIPT: &str = "window.__OLEAFLY_EXTRA_WINDOW__ = true;";
+
+pub(crate) fn refuse_in_extra_window() -> Result<(), String> {
+    if this_launch() {
+        Err(FIRST_WINDOW_ONLY.to_string())
+    } else {
+        Ok(())
+    }
+}
+
 pub(crate) fn requested(args: impl IntoIterator<Item = OsString>) -> bool {
     args.into_iter()
         .skip(1)
