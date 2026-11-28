@@ -57,11 +57,7 @@ pub(crate) enum Opens<'a> {
 }
 
 fn valid_project_id(id: &str) -> bool {
-    !id.is_empty()
-        && id.len() <= 200
-        && id
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
+    crate::paths::validate_project_id(id).is_ok()
 }
 
 fn project_in(args: impl IntoIterator<Item = OsString>) -> Option<String> {
@@ -292,8 +288,8 @@ mod tests {
             None
         );
         assert_eq!(
-            project_in(argv(&["oleafly", "--new-window", "--open-project=p_1.2-x"])),
-            Some("p_1.2-x".to_string())
+            project_in(argv(&["oleafly", "--new-window", "--open-project=p_1-x"])),
+            Some("p_1-x".to_string())
         );
     }
 }
