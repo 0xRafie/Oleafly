@@ -1,0 +1,84 @@
+name: Fork build (unsigned)
+
+# Builds unsigned installers of this fork for testing. Not part of upstream.
+on:
+  push:
+    branches: [fork-build]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS (Apple Silicon)
+            os: macos-15
+            rust_target: aarch64-apple-darwin
+            bundles: dmg
+          - name: Linux (x86_64)
+            os: ubuntu-22.04
+            rust_target: x86_64-unknown-linux-gnu
+            bundles: appimage,deb
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Linux system dependencies (Tauri)
+        if: startsWith(matrix.os, 'ubuntu-')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev \
+            patchelf libxdo-dev xdg-utils rpm2cpio cpio build-essential curl wget file
+
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Resolve the Rust toolchain
+        id: rust
+        shell: bash
+        run: echo "channel=$(awk -F'"' '/^[ \t]*channel[ \t]*=/ { print $2; exit }' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@02cb101ec7c40f2c49e1d9714d64511d8e1b74de
+        with:
+          toolchain: ${{ steps.rust.outputs.channel }}
+          targets: ${{ matrix.rust_target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: . -> src-tauri/target
+          key: ${{ matrix.rust_target }}
+
+      - run: pnpm install --frozen-lockfile
+      - name: Fetch sidecars
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/fetch-tectonic.sh ${{ matrix.rust_target }}
+          bash scripts/fetch-biber.sh ${{ matrix.rust_target }}
+          node scripts/fetch-language-servers.mjs --server tinymist --target ${{ matrix.rust_target }} --install-mode resource
+          bash scripts/fetch-typst.sh ${{ matrix.rust_target }}
+          bash scripts/fetch-pandoc.sh ${{ matrix.rust_target }}
+
+      - name: Build
+        shell: bash
+        run: |
+          pnpm tauri build --target ${{ matrix.rust_target }} --bundles ${{ matrix.bundles }} \
+            --config '{"bundle":{"createUpdaterArtifacts":false}}'
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: oleafly-${{ matrix.rust_target }}
+          path: |
+            src-tauri/target/${{ matrix.rust_target }}/release/bundle/dmg/*.dmg
+            src-tauri/target/${{ matrix.rust_target }}/release/bundle/appimage/*.AppImage
+            src-tauri/target/${{ matrix.rust_target }}/release/bundle/deb/*.deb
+          if-no-files-found: error
+          retention-days: 14
