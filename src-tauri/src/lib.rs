@@ -770,6 +770,8 @@ pub fn run() {
             open_request::open_folder_request,
             open_request::pick_open_folder,
             new_window::open_folder_in_new_window,
+            new_window::open_project_in_new_window,
+            new_window::take_launch_project,
             open_request::debug_inject_open_request,
             deep_link::template_link_ready,
             system_integration::system_integration_status,

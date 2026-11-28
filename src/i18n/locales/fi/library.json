@@ -117,6 +117,7 @@
   "projects": {
     "open": "Avaa {{name}}",
     "openProject": "Avaa projekti",
+    "openInNewWindow": "Avaa uudessa ikkunassa",
     "openToRecover": "Avaa palautusta varten",
     "openToRecoverNamed": "Avaa {{name}} palautusta varten",
     "recoveryRequired": "Palautus tarvitaan",

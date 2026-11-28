@@ -6,6 +6,7 @@ import { holdBootSplash, releaseBootSplash } from "@/lib/boot-telemetry";
 import { offerQuickActionOnce } from "@/features/quick-action-offer";
 import type { OpenedFolder } from "@/lib/folder-detection";
 import { libraryProjects, opensInNotes } from "@/lib/library-projects";
+import { inExtraWindow } from "@/lib/extra-window";
 import { logError } from "@/lib/log";
 import { usesNativeDockMenu } from "@/lib/native-dock-shortcuts";
 import {
@@ -16,6 +17,7 @@ import {
   pickOpenFolder,
   prepareOpenRequest,
   setRecentProjects,
+  takeLaunchProject,
   type OpenRequestPreview,
   type PendingOpenRequest,
   type ProjectInfo,
@@ -110,6 +112,17 @@ export async function openRecentProject(projectId: string): Promise<void> {
   await useFilesStore.getState().openProject(projectId);
 }
 
+/** A window opened with Open in New Window opens the library project it was started for. */
+async function openLaunchProject(): Promise<void> {
+  if (!inExtraWindow()) return;
+  try {
+    const projectId = await takeLaunchProject();
+    if (projectId) await openRecentProject(projectId);
+  } catch (error) {
+    void logError("open the project for this window", error);
+  }
+}
+
 export function drainOpenRequests(): Promise<void> {
   if (draining) {
     drainAgain = true;
@@ -176,6 +189,7 @@ export async function startOpenRequestIntake(): Promise<() => void> {
     }),
   ]);
   void drainOpenRequests();
+  void openLaunchProject();
   return () => {
     for (const stop of stops) stop();
   };

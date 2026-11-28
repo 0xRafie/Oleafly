@@ -7,6 +7,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  AppWindow,
   Bookmark,
   BookmarkCheck,
   CloudUpload,
@@ -50,7 +51,8 @@ import { projectEngineLabel } from "@/components/library/project-search";
 import { ROW_WINDOW_ITEM, useRowWindow } from "@/hooks/use-row-window";
 import { isFolderProject } from "@/lib/library-projects";
 import { projectModifiedLabel } from "@/lib/project-format";
-import type { ProjectInfo } from "@/lib/tauri";
+import { logError } from "@/lib/log";
+import { openProjectInNewWindow, type ProjectInfo } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
 import { showInFileManagerLabel } from "@/lib/file-manager-label";
 import { CheckBadge } from "@/components/ui/check-badge";
@@ -258,6 +260,16 @@ function ProjectMenuItems({
       </Item>
     );
   }
+  const newWindowItem = (
+    <Item
+      data-testid="project-open-in-new-window"
+      onClick={() =>
+        void openProjectInNewWindow(p.id).catch((error: unknown) => logError("open project in new window", error))
+      }
+    >
+      <AppWindow className="mr-2 size-4" /> {t(($) => $.library.projects.openInNewWindow)}
+    </Item>
+  );
   const colorSub = (
     <Sub>
       <SubTrigger>
@@ -280,6 +292,7 @@ function ProjectMenuItems({
         <Item onClick={() => actions.open(p)}>
           <FileText className="mr-2 size-4" /> {t(($) => $.library.projects.openProject)}
         </Item>
+        {newWindowItem}
         <Item disabled={!reachable} onClick={() => actions.reveal(p.id)}>
           <FolderOpen className="mr-2 size-4" /> {showInFileManagerLabel()}
         </Item>
@@ -307,6 +320,7 @@ function ProjectMenuItems({
       <Item onClick={() => actions.openById(p.id)}>
         <FileText className="mr-2 size-4" /> {t(($) => $.library.projects.openProject)}
       </Item>
+      {newWindowItem}
       <Item onClick={() => actions.details(p)}>
         <Info className="mr-2 size-4" /> {t(($) => $.library.projects.details)}
       </Item>
