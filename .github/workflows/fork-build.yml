@@ -9,12 +9,22 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: fork-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     env:
       NODE_OPTIONS: --max-old-space-size=6144
+      # Test builds: skip the size-tuned release profile (fat LTO, one codegen
+      # unit), which spends most of the build time on the final link.
+      CARGO_PROFILE_RELEASE_LTO: "false"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "64"
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: "1"
+      CARGO_INCREMENTAL: "0"
     strategy:
       fail-fast: false
       matrix:
