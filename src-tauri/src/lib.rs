@@ -75,6 +75,7 @@ mod media_type;
 mod menu;
 mod native_drop;
 mod navigation_guard;
+mod new_window;
 mod note_facts;
 mod note_index;
 mod note_link_preview;
@@ -328,6 +329,24 @@ fn prepare_main_window(app: &mut tauri::App) {
     frost_window(&window);
 }
 
+fn start_research_tasks(handle: &tauri::AppHandle) {
+    use tauri::Manager;
+    daemon_handoff::on_launch(
+        handle,
+        std::sync::Arc::new(research_tasks::host::AppResearchHost::new(handle.clone())),
+    );
+    let handle = handle.clone();
+    tauri::async_runtime::spawn(async move {
+        let tasks = handle.state::<research_tasks::ResearchTaskState>();
+        if let Err(error) =
+            research_tasks::recover(tasks.inner(), handle.state::<AppState>().inner()).await
+        {
+            let _ =
+                crate::project::append_app_log(format!("Research task recovery failed: {error}"));
+        }
+    });
+}
+
 fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     download_settings::load();
     {
@@ -368,20 +387,10 @@ fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             &handle,
         );
         agent::task_runtime::register_task_runtimes(app.handle()).map_err(std::io::Error::other)?;
-        daemon_handoff::on_launch(
-            &handle,
-            std::sync::Arc::new(research_tasks::host::AppResearchHost::new(handle.clone())),
-        );
-        tauri::async_runtime::spawn(async move {
-            let tasks = handle.state::<research_tasks::ResearchTaskState>();
-            if let Err(error) =
-                research_tasks::recover(tasks.inner(), handle.state::<AppState>().inner()).await
-            {
-                let _ = crate::project::append_app_log(format!(
-                    "Research task recovery failed: {error}"
-                ));
-            }
-        });
+        // Background research tasks belong to the first window.
+        if !new_window::this_launch() {
+            start_research_tasks(&handle);
+        }
     }
     crate::stall_trace::mark_ui_thread();
     crate::stall_trace::start_watchdog();
@@ -411,6 +420,18 @@ fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         }
     }
 
+    crate::collab::links::remember(crate::collab::links::links_in(std::env::args_os().skip(1)));
+    crate::open_request::start(app.handle());
+    crate::deep_link::start(app.handle());
+    // An extra window leaves the launch-time upkeep and the MCP server to the
+    // first one.
+    if !new_window::this_launch() {
+        start_first_window_upkeep(app);
+    }
+    Ok(())
+}
+
+fn start_first_window_upkeep(app: &tauri::App) {
     tauri::async_runtime::spawn_blocking(|| {
         if let Err(error) = crate::storage::retry_pending_checkpoint_cleanup() {
             eprintln!("Checkpoints cleanup retry failed: {error}");
@@ -419,9 +440,6 @@ fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             ));
         }
     });
-    crate::collab::links::remember(crate::collab::links::links_in(std::env::args_os().skip(1)));
-    crate::open_request::start(app.handle());
-    crate::deep_link::start(app.handle());
     #[cfg(windows)]
     crate::system_integration::repair_at_launch();
     #[cfg(target_os = "linux")]
@@ -447,7 +465,6 @@ fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             }
         }
     });
-    Ok(())
 }
 
 #[cfg(feature = "e2e-testing")]
@@ -745,6 +762,7 @@ pub fn run() {
             open_request::discard_open_request,
             open_request::open_folder_request,
             open_request::pick_open_folder,
+            new_window::open_folder_in_new_window,
             open_request::debug_inject_open_request,
             deep_link::template_link_ready,
             system_integration::system_integration_status,

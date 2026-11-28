@@ -242,6 +242,10 @@
       "label": "Otevřít složku…",
       "keywords": "otevřít složka adresář existující místní soubory disk"
     },
+    "openFolderInNewWindow": {
+      "label": "Otevřít složku v novém okně…",
+      "keywords": "otevřít složka nové okno druhý projekt"
+    },
     "underline": {
       "label": "Podtržené"
     },

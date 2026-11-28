@@ -29,6 +29,10 @@ pub fn lifecycle_plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
                 if let Some(tasks) = app.try_state::<crate::research_tasks::ResearchTaskState>() {
                     tasks.disown_on_exit();
                 }
+                // An extra window leaves the "app is open" mark to the first one.
+                if crate::new_window::this_launch() {
+                    return;
+                }
                 if let Ok(root) = crate::paths::oleafly_root() {
                     oleafly_cli::daemon::control::mark_app_closed(
                         &oleafly_cli::daemon::helper_paths(&root).app_open,
@@ -60,7 +64,9 @@ async fn shutdown_work<R: tauri::Runtime>(app: &tauri::AppHandle<R>, updating: b
                 .is_some_and(|state| state.installing()),
             crate::quit_gate::restart_pending(),
         );
-        crate::daemon_handoff::hand_off_on_exit(app, mode).await;
+        if !crate::new_window::this_launch() {
+            crate::daemon_handoff::hand_off_on_exit(app, mode).await;
+        }
         tasks.shutdown().await;
     }
     if let (Some(agent), Some(exec)) = (

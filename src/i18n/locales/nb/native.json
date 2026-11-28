@@ -21,6 +21,7 @@
     "toggleTerminal": "Vis eller skjul terminalen",
     "file": "Arkiv",
     "openFolder": "Åpne mappe…",
+    "openFolderInNewWindow": "Åpne mappe i nytt vindu…",
     "openRecent": "Åpne nylig brukt",
     "noRecent": "Ingen nylige prosjekter",
     "window": "Vindu",

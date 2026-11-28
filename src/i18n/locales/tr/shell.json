@@ -240,6 +240,10 @@
       "label": "Klasör aç…",
       "keywords": "aç klasör dizin mevcut yerel dosyalar disk"
     },
+    "openFolderInNewWindow": {
+      "label": "Klasörü yeni pencerede aç…",
+      "keywords": "aç klasör yeni pencere ikinci proje"
+    },
     "underline": {
       "label": "Altı çizili"
     },

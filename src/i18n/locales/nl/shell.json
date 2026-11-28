@@ -240,6 +240,10 @@
       "label": "Map openen…",
       "keywords": "openen map directory bestaand lokaal bestanden schijf"
     },
+    "openFolderInNewWindow": {
+      "label": "Map openen in nieuw venster…",
+      "keywords": "openen map nieuw venster tweede project"
+    },
     "underline": {
       "label": "Onderstrepen"
     },

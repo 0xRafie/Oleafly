@@ -21,6 +21,7 @@
     "toggleTerminal": "Показать или скрыть терминал",
     "file": "Файл",
     "openFolder": "Открыть папку…",
+    "openFolderInNewWindow": "Открыть папку в новом окне…",
     "openRecent": "Открыть недавние",
     "noRecent": "Нет недавних проектов",
     "window": "Окно",

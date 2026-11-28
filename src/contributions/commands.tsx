@@ -1,5 +1,6 @@
 import {
   AlignLeft,
+  AppWindow,
   ArrowDownToLine,
   ArrowLeftRight,
   ArrowLeftToLine,
@@ -82,7 +83,7 @@ import { useTypstDocumentPanelStore } from "@/store/typst-document-panels";
 import { useCitationStore } from "@/store/citation";
 import { openMissingCitations, openZoteroUpdates } from "@/features/zotero-actions";
 import { useZoteroLibraryStore } from "@/store/zotero-library";
-import { clearBuildCache, quickCaptureOpen } from "@/lib/tauri";
+import { clearBuildCache, openFolderInNewWindow, quickCaptureOpen } from "@/lib/tauri";
 import { isTauri } from "@tauri-apps/api/core";
 import { getEditorView, insertAtCursor, wrapSelection } from "@/components/editor/cm/controller";
 import { runMarkdownFormatting } from "@/components/editor/markdown-keymap";
@@ -283,6 +284,7 @@ const ENGLISH_KEYWORDS = {
   appearance: "theme appearance mode",
   saveSettingsToFolder: "save project settings folder project.json share main document engine",
   openFolder: "open folder directory existing local files disk",
+  openFolderInNewWindow: "open folder new window second project side by side",
   insertFileLink: "link file path note reference href markdown typst latex",
   formatDocument: "format tidy indent typstyle typst",
   formatSelection: "format selection tidy indent typstyle typst",
@@ -703,6 +705,16 @@ export function registerPaletteCommands() {
     hint: () => shortcutLabel(useShortcutStore.getState().bindings.openFolder),
     order: 110,
     run: () => void openFolderWithPicker(),
+  });
+  palette({
+    id: "palette.open-folder-in-new-window",
+    group: () => i18n.t(($) => $.shell.commandGroups.project),
+    label: () => i18n.t(($) => $.shell.commands.openFolderInNewWindow.label),
+    keywords: () =>
+      `${i18n.t(($) => $.shell.commands.openFolderInNewWindow.keywords)} ${ENGLISH_KEYWORDS.openFolderInNewWindow}`,
+    icon: () => <AppWindow className="size-4" />,
+    order: 111,
+    run: () => void openFolderInNewWindow().catch((error: unknown) => logError("open folder in new window", error)),
   });
   palette({
     id: "palette.save-settings-to-folder",

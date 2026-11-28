@@ -240,6 +240,10 @@
       "label": "Ordner öffnen…",
       "keywords": "öffnen Ordner Verzeichnis vorhanden lokal Dateien Festplatte"
     },
+    "openFolderInNewWindow": {
+      "label": "Ordner in neuem Fenster öffnen…",
+      "keywords": "öffnen Ordner neues Fenster zweites Projekt"
+    },
     "underline": {
       "label": "Unterstrichen"
     },

@@ -239,6 +239,10 @@
       "label": "打开文件夹…",
       "keywords": "打开 文件夹 目录 现有 本地 文件 磁盘"
     },
+    "openFolderInNewWindow": {
+      "label": "在新窗口中打开文件夹…",
+      "keywords": "打开 文件夹 新窗口 另一个项目"
+    },
     "underline": {
       "label": "下划线"
     },

@@ -242,6 +242,10 @@
       "label": "Otwórz folder…",
       "keywords": "otwórz folder katalog istniejący lokalny pliki dysk"
     },
+    "openFolderInNewWindow": {
+      "label": "Otwórz folder w nowym oknie…",
+      "keywords": "otwórz folder nowe okno drugi projekt"
+    },
     "underline": {
       "label": "Podkreślenie"
     },

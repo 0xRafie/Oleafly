@@ -406,7 +406,8 @@ fn register<R: Runtime>(
 }
 
 pub(crate) fn plugin() -> Option<tauri::plugin::TauriPlugin<tauri::Wry>> {
-    global_shortcuts_supported().then(|| tauri_plugin_global_shortcut::Builder::new().build())
+    (!crate::new_window::this_launch() && global_shortcuts_supported())
+        .then(|| tauri_plugin_global_shortcut::Builder::new().build())
 }
 
 #[tauri::command]
@@ -417,6 +418,19 @@ pub async fn quick_capture_configure<R: Runtime>(
     accelerator: Option<String>,
     background: bool,
 ) -> Result<QuickCaptureStatus, String> {
+    if crate::new_window::this_launch() {
+        // Quick capture, its shortcut, tray icon and sign-in item belong to the
+        // first window.
+        return Ok(QuickCaptureStatus {
+            supported: false,
+            registered: false,
+            command: this_launch_command(),
+            failure: None,
+            at_login: LoginItemState::Unsupported {
+                reason: "Quick capture runs in the first Oleafly window.".to_string(),
+            },
+        });
+    }
     let supported = global_shortcuts_supported();
     unregister(&app, &state);
     state.enabled.store(enabled, Ordering::Release);

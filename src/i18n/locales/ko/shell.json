@@ -239,6 +239,10 @@
       "label": "폴더 열기…",
       "keywords": "열기 폴더 디렉터리 기존 로컬 파일 디스크"
     },
+    "openFolderInNewWindow": {
+      "label": "새 창에서 폴더 열기…",
+      "keywords": "열기 폴더 새 창 다른 프로젝트"
+    },
     "underline": {
       "label": "밑줄"
     },

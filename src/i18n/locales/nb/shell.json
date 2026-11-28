@@ -240,6 +240,10 @@
       "label": "Åpne mappe…",
       "keywords": "åpne mappe katalog eksisterende lokale filer disk open folder directory existing local files"
     },
+    "openFolderInNewWindow": {
+      "label": "Åpne mappe i nytt vindu…",
+      "keywords": "åpne mappe nytt vindu annet prosjekt"
+    },
     "underline": {
       "label": "Understreket"
     },

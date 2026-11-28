@@ -21,6 +21,7 @@
     "toggleTerminal": "Arată sau ascunde terminalul",
     "file": "Fișier",
     "openFolder": "Deschide un folder…",
+    "openFolderInNewWindow": "Deschide dosarul într-o fereastră nouă…",
     "openRecent": "Deschide recente",
     "noRecent": "Niciun proiect recent",
     "window": "Fereastră",
