@@ -531,6 +531,13 @@ pub fn run() {
     if deep_link::enabled_for_this_launch() {
         builder = builder.plugin(tauri_plugin_deep_link::init());
     }
+    if new_window::this_launch() {
+        builder = builder.plugin(
+            tauri::plugin::Builder::<tauri::Wry, ()>::new("oleafly-extra-window")
+                .js_init_script(new_window::INIT_SCRIPT.to_string())
+                .build(),
+        );
+    }
     builder = with_open_intake(builder, open_intake)
         .on_page_load(|webview, payload| {
             terminal::on_page_load(webview, payload);

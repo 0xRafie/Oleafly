@@ -360,6 +360,7 @@ pub async fn settle_update_work<R: Runtime>(
     state: State<'_, UpdateState>,
     token: String,
 ) -> Result<(), String> {
+    crate::new_window::refuse_in_extra_window()?;
     require_window(webview.label(), webview.window().label(), &["main"])?;
     let mut cancelled = {
         let pending = state.pending.lock().map_err(|error| error.to_string())?;
@@ -419,6 +420,7 @@ pub async fn install_update<R: Runtime>(
     state: State<'_, UpdateState>,
     rid: ResourceId,
 ) -> Result<(), String> {
+    crate::new_window::refuse_in_extra_window()?;
     require_window(
         webview.label(),
         webview.window().label(),

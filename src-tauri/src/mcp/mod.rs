@@ -217,6 +217,7 @@ pub async fn mcp_status(app: AppHandle) -> Result<McpStatus, String> {
 
 #[tauri::command]
 pub async fn mcp_set_enabled(app: AppHandle, enabled: bool) -> Result<McpStatus, String> {
+    crate::new_window::refuse_in_extra_window()?;
     let state = app.state::<McpState>();
     let control = state.control.lock().await;
     if !enabled {
@@ -268,6 +269,7 @@ fn finish_disable(
 
 #[tauri::command]
 pub async fn mcp_restart_server(app: AppHandle) -> Result<McpStatus, String> {
+    crate::new_window::refuse_in_extra_window()?;
     let state = app.state::<McpState>();
     let control = state.control.lock().await;
     let preferred_port = crate::config::read_config()?.mcp_port;
@@ -316,6 +318,7 @@ pub async fn mcp_connection_info(app: AppHandle) -> Result<McpConnectionInfo, St
 
 #[tauri::command]
 pub async fn mcp_regenerate_token(app: AppHandle) -> Result<(), String> {
+    crate::new_window::refuse_in_extra_window()?;
     let state = app.state::<McpState>();
     let _control = state.control.lock().await;
     let _lifecycle = state.lifecycle.lock().await;

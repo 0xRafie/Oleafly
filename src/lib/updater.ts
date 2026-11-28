@@ -106,8 +106,13 @@ export async function openUpdateWindow(opts: { manual?: boolean } = {}): Promise
   });
 }
 
+/** True in a window opened with Open Folder in New Window: updates belong to the first one. */
+function inExtraWindow(): boolean {
+  return (globalThis as { __OLEAFLY_EXTRA_WINDOW__?: boolean }).__OLEAFLY_EXTRA_WINDOW__ === true;
+}
+
 export function checkForUpdatesOnStartup(): void {
-  if (import.meta.env.DEV || import.meta.env.VITE_E2E_HOOKS === "1") return;
+  if (import.meta.env.DEV || import.meta.env.VITE_E2E_HOOKS === "1" || inExtraWindow()) return;
   void (async () => {
     const update = await runUpdateCheck();
     if (update) await openUpdateWindow();

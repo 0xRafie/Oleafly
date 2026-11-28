@@ -56,6 +56,8 @@ pub fn attach(state: &ResearchTaskState, app: &tauri::AppHandle) {
 pub(crate) const TASKS_OFF: &str = "Research tasks are turned off. They are experimental in this version: turn them on under Settings, Research, at your own risk.";
 
 fn ensure_enabled(state: &ResearchTaskState) -> Result<(), String> {
+    // An extra window never launches tasks: the first window runs them.
+    crate::new_window::refuse_in_extra_window()?;
     if state.enabled() {
         Ok(())
     } else {
@@ -99,6 +101,7 @@ pub async fn research_tasks_set_enabled(
     state: tauri::State<'_, ResearchTaskState>,
     enabled: bool,
 ) -> Result<(), String> {
+    crate::new_window::refuse_in_extra_window()?;
     set_enabled(&state, enabled).await
 }
 
