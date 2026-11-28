@@ -1,0 +1,179 @@
+name: Fork release
+
+# Rebuilds Oleafly with the Open in New Window commits whenever Oleafly/Oleafly
+# publishes a release, and publishes it here with an update feed, so installed
+# fork builds update themselves. Not part of upstream.
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Build this fork branch as it is instead of the latest upstream release"
+        required: false
+        default: ""
+      updater_test:
+        description: "Also build an older-version macOS app (artifact) to test updating"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: fork-release
+  cancel-in-progress: false
+
+env:
+  FEED: https://github.com/${{ github.repository }}/releases/latest/download/latest.json
+  PUBKEY: dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDdENTlBNzAxMUQ2NjkyMzYKUldRMmttWWRBYWRaZlJGVjR3UUlwMzJIbmcvbVZkcmNTbTNPdXBMYUFjLzUxZ082RzdoUjFIVjAK
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.pick.outputs.build }}
+      mode: ${{ steps.pick.outputs.mode }}
+      target: ${{ steps.pick.outputs.target }}
+      version: ${{ steps.pick.outputs.version }}
+      tag: ${{ steps.pick.outputs.tag }}
+      release_id: ${{ steps.pick.outputs.release_id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          cp .github/fork/prepare-source.sh "$RUNNER_TEMP/prepare-source.sh"
+          if [ -n "$REF" ]; then mode=ref target="$REF"
+          else mode=tag target=$(gh release view -R Oleafly/Oleafly --json tagName -q .tagName)
+          fi
+          if ! version=$(bash "$RUNNER_TEMP/prepare-source.sh" "$mode" "$target" | tail -1); then
+            title="Fork release: the Open in New Window commits don't apply to $target"
+            if [ -z "$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "$title in:title" --json number -q '.[].number')" ]; then
+              gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "Cherry-picking feat/open-in-new-window onto $target failed. Rebase the branch on $target and run this workflow again. Installed fork builds stay on their current version until then."
+            fi
+            exit 1
+          fi
+          tag="v$version-nw"
+          if gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            if [ "$mode" = tag ]; then echo "build=false" >> "$GITHUB_OUTPUT"; echo "$tag already released"; exit 0; fi
+            gh release delete "$tag" -R "$GITHUB_REPOSITORY" --yes --cleanup-tag
+          fi
+          notes="Oleafly $version with Open in New Window (branch feat/open-in-new-window, built from $mode $target). Unsigned test build: on macOS open it with right-click > Open the first time. Installed fork builds update from this release by themselves."
+          release_id=$(gh api "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" -f name="Oleafly $version + Open in New Window" -f body="$notes" -F draft=true -q .id)
+          { echo "build=true"; echo "mode=$mode"; echo "target=$target"; echo "version=$version"; echo "tag=$tag"; echo "release_id=$release_id"; } >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.build == 'true'
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+      CARGO_PROFILE_RELEASE_LTO: "false"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "64"
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: "1"
+      CARGO_INCREMENTAL: "0"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS (Apple Silicon)
+            os: macos-15
+            rust_target: aarch64-apple-darwin
+            bundles: app,dmg
+          - name: Linux (x86_64)
+            os: ubuntu-22.04
+            rust_target: x86_64-unknown-linux-gnu
+            bundles: appimage,deb
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Prepare the source
+        shell: bash
+        run: |
+          cp .github/fork/prepare-source.sh "$RUNNER_TEMP/prepare-source.sh"
+          bash "$RUNNER_TEMP/prepare-source.sh" "${{ needs.plan.outputs.mode }}" "${{ needs.plan.outputs.target }}"
+          jq -n --arg key "$PUBKEY" --arg feed "$FEED" '{plugins:{updater:{pubkey:$key,endpoints:[$feed]}}}' > "$RUNNER_TEMP/fork-updater.json"
+          cat "$RUNNER_TEMP/fork-updater.json"
+      - name: Install Linux system dependencies (Tauri)
+        if: startsWith(matrix.os, 'ubuntu-')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev \
+            patchelf libxdo-dev xdg-utils rpm2cpio cpio build-essential curl wget file
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Resolve the Rust toolchain
+        id: rust
+        shell: bash
+        run: echo "channel=$(awk -F'"' '/^[ \t]*channel[ \t]*=/ { print $2; exit }' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@02cb101ec7c40f2c49e1d9714d64511d8e1b74de
+        with:
+          toolchain: ${{ steps.rust.outputs.channel }}
+          targets: ${{ matrix.rust_target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: . -> src-tauri/target
+          key: release-${{ matrix.rust_target }}
+      - run: pnpm install --frozen-lockfile
+      - name: Fetch sidecars
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/fetch-tectonic.sh ${{ matrix.rust_target }}
+          bash scripts/fetch-biber.sh ${{ matrix.rust_target }}
+          node scripts/fetch-language-servers.mjs --server tinymist --target ${{ matrix.rust_target }} --install-mode resource
+          bash scripts/fetch-typst.sh ${{ matrix.rust_target }}
+          bash scripts/fetch-pandoc.sh ${{ matrix.rust_target }}
+      - name: Build and upload to the release
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          releaseId: ${{ needs.plan.outputs.release_id }}
+          tagName: ${{ needs.plan.outputs.tag }}
+          includeUpdaterJson: true
+          retryAttempts: 3
+          args: --target ${{ matrix.rust_target }} --bundles ${{ matrix.bundles }} --config ${{ runner.temp }}/fork-updater.json
+      - name: Older-version app for the update test
+        if: inputs.updater_test && runner.os == 'macOS'
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          jq '. + {version: "0.0.1"}' "$RUNNER_TEMP/fork-updater.json" > "$RUNNER_TEMP/fork-updater-old.json"
+          pnpm tauri build --target ${{ matrix.rust_target }} --bundles app --config "$RUNNER_TEMP/fork-updater-old.json"
+          tar -czf "$RUNNER_TEMP/oleafly-old.tar.gz" -C src-tauri/target/${{ matrix.rust_target }}/release/bundle/macos Oleafly.app
+      - uses: actions/upload-artifact@v7
+        if: inputs.updater_test && runner.os == 'macOS'
+        with:
+          name: oleafly-old-for-update-test
+          path: ${{ runner.temp }}/oleafly-old.tar.gz
+          retention-days: 3
+
+  publish:
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/${{ needs.plan.outputs.release_id }}" -F draft=false -f make_latest=true -q .html_url
+          sleep 10
+          curl -fsSL "$FEED" | jq '{version, platforms: (.platforms | keys)}'
