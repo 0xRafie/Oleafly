@@ -150,6 +150,9 @@ pub(crate) fn plugin_allowed(native_argv: bool, args_unicode: bool) -> bool {
 }
 
 pub(crate) fn enabled_for_this_launch() -> bool {
+    if crate::new_window::this_launch() {
+        return false;
+    }
     let allowed = plugin_allowed(
         cfg!(any(windows, target_os = "linux")),
         crate::single_instance::args_are_forwardable(std::env::args_os()),

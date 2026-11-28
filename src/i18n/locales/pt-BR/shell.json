@@ -241,6 +241,10 @@
       "label": "Abrir pasta…",
       "keywords": "abrir pasta diretório existente local arquivos disco"
     },
+    "openFolderInNewWindow": {
+      "label": "Abrir pasta em nova janela…",
+      "keywords": "abrir pasta nova janela segundo projeto"
+    },
     "underline": {
       "label": "Sublinhado"
     },

@@ -241,6 +241,10 @@
       "label": "Deschide un folder…",
       "keywords": "deschide folder director existent local fișiere disc"
     },
+    "openFolderInNewWindow": {
+      "label": "Deschide dosarul într-o fereastră nouă…",
+      "keywords": "deschide dosar fereastră nouă al doilea proiect"
+    },
     "underline": {
       "label": "Subliniat"
     },

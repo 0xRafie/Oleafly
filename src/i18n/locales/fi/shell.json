@@ -240,6 +240,10 @@
       "label": "Avaa kansio…",
       "keywords": "avaa kansio hakemisto olemassa oleva paikallinen tiedostot levy open folder directory existing local files disk"
     },
+    "openFolderInNewWindow": {
+      "label": "Avaa kansio uudessa ikkunassa…",
+      "keywords": "avaa kansio uusi ikkuna toinen projekti"
+    },
     "underline": {
       "label": "Alleviivaus"
     },

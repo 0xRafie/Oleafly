@@ -21,6 +21,7 @@
     "toggleTerminal": "Näytä tai piilota pääte",
     "file": "Arkisto",
     "openFolder": "Avaa kansio…",
+    "openFolderInNewWindow": "Avaa kansio uudessa ikkunassa…",
     "openRecent": "Avaa viimeaikainen",
     "noRecent": "Ei viimeaikaisia projekteja",
     "window": "Ikkuna",

@@ -241,6 +241,10 @@
       "label": "Abrir carpeta…",
       "keywords": "abrir carpeta directorio existente local archivos disco"
     },
+    "openFolderInNewWindow": {
+      "label": "Abrir carpeta en una ventana nueva…",
+      "keywords": "abrir carpeta ventana nueva segundo proyecto"
+    },
     "underline": {
       "label": "Subrayado"
     },

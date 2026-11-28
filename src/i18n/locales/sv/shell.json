@@ -240,6 +240,10 @@
       "label": "Öppna mapp…",
       "keywords": "öppna mapp katalog befintlig lokala filer disk"
     },
+    "openFolderInNewWindow": {
+      "label": "Öppna mapp i nytt fönster…",
+      "keywords": "öppna mapp nytt fönster andra projekt"
+    },
     "underline": {
       "label": "Understruken"
     },

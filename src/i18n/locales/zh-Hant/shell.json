@@ -239,6 +239,10 @@
       "label": "開啟資料夾…",
       "keywords": "開啟 資料夾 目錄 現有 本機 檔案 磁碟"
     },
+    "openFolderInNewWindow": {
+      "label": "在新視窗中開啟資料夾…",
+      "keywords": "開啟 資料夾 新視窗 另一個專案"
+    },
     "underline": {
       "label": "底線"
     },

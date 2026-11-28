@@ -21,6 +21,7 @@
     "toggleTerminal": "Toggle Terminal",
     "file": "File",
     "openFolder": "Open Folder…",
+    "openFolderInNewWindow": "Open Folder in New Window…",
     "openRecent": "Open Recent",
     "noRecent": "No Recent Projects",
     "window": "Window",

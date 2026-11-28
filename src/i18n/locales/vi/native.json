@@ -21,6 +21,7 @@
     "toggleTerminal": "Bật/tắt Terminal",
     "file": "Tệp",
     "openFolder": "Mở thư mục…",
+    "openFolderInNewWindow": "Mở thư mục trong cửa sổ mới…",
     "openRecent": "Mở gần đây",
     "noRecent": "Không có dự án gần đây",
     "window": "Cửa sổ",

@@ -87,6 +87,7 @@ describe("IPC command contract", () => {
     ["pendingOpenRequests", () => tauri.pendingOpenRequests(), "pending_open_requests", undefined],
     ["beginOpenSession", () => tauri.beginOpenSession(), "begin_open_session", undefined],
     ["pickOpenFolder", () => tauri.pickOpenFolder(), "pick_open_folder", { browse: null }],
+    ["openFolderInNewWindow", () => tauri.openFolderInNewWindow(), "open_folder_in_new_window", undefined],
     ["claimQuickActionOffer", () => tauri.claimQuickActionOffer(), "claim_quick_action_offer", undefined],
     ["claimDefaultAppsOffer", () => tauri.claimDefaultAppsOffer(), "claim_default_apps_offer", undefined],
     ["claimStarterNote", () => tauri.claimStarterNote(), "claim_starter_note", undefined],

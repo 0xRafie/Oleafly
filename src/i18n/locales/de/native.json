@@ -21,6 +21,7 @@
     "toggleTerminal": "Terminal ein- oder ausblenden",
     "file": "Datei",
     "openFolder": "Ordner öffnen…",
+    "openFolderInNewWindow": "Ordner in neuem Fenster öffnen…",
     "openRecent": "Zuletzt geöffnet",
     "noRecent": "Keine zuletzt geöffneten Projekte",
     "window": "Fenster",

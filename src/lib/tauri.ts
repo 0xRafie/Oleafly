@@ -1604,6 +1604,7 @@ export const openFolderRequest = (token: string, session: number | null) =>
   invoke<OpenedFolder>("open_folder_request", { token, session });
 export const pickOpenFolder = (browse: string | null = null) =>
   invoke<PendingOpenRequest | null>("pick_open_folder", { browse });
+export const openFolderInNewWindow = () => invoke<boolean>("open_folder_in_new_window");
 export const debugInjectOpenRequest = (path: string) =>
   invoke<PendingOpenRequest>("debug_inject_open_request", { path });
 export const debugAnswerNextConfirmation = (answer: boolean) =>

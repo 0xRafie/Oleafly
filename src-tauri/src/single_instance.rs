@@ -16,6 +16,9 @@ pub(crate) fn args_are_forwardable(args: impl IntoIterator<Item = OsString>) -> 
 }
 
 pub(crate) fn enabled_for_this_launch() -> bool {
+    if crate::new_window::this_launch() {
+        return false;
+    }
     if !should_enable(
         cfg!(debug_assertions),
         cfg!(feature = "e2e-testing"),

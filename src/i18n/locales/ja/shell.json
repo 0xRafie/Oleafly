@@ -239,6 +239,10 @@
       "label": "フォルダを開く…",
       "keywords": "開く フォルダ ディレクトリ 既存 ローカル ファイル ディスク"
     },
+    "openFolderInNewWindow": {
+      "label": "新しいウィンドウでフォルダを開く…",
+      "keywords": "開く フォルダ 新しいウィンドウ 別のプロジェクト"
+    },
     "underline": {
       "label": "下線"
     },

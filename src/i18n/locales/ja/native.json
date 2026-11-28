@@ -21,6 +21,7 @@
     "toggleTerminal": "ターミナルの表示を切り替え",
     "file": "ファイル",
     "openFolder": "フォルダを開く…",
+    "openFolderInNewWindow": "新しいウィンドウでフォルダを開く…",
     "openRecent": "最近使った項目を開く",
     "noRecent": "最近のプロジェクトはありません",
     "window": "ウィンドウ",

@@ -241,6 +241,10 @@
       "label": "Apri cartella…",
       "keywords": "apri cartella directory esistente locale file disco"
     },
+    "openFolderInNewWindow": {
+      "label": "Apri cartella in una nuova finestra…",
+      "keywords": "apri cartella nuova finestra secondo progetto"
+    },
     "underline": {
       "label": "Sottolineato"
     },

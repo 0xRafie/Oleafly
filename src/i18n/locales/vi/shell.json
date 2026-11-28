@@ -239,6 +239,10 @@
       "label": "Mở thư mục…",
       "keywords": "mở thư mục thư mục có sẵn tệp cục bộ ổ đĩa"
     },
+    "openFolderInNewWindow": {
+      "label": "Mở thư mục trong cửa sổ mới…",
+      "keywords": "mở thư mục cửa sổ mới dự án thứ hai"
+    },
     "underline": {
       "label": "Gạch chân"
     },

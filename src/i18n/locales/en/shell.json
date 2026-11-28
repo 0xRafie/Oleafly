@@ -240,6 +240,10 @@
       "label": "Open folder…",
       "keywords": "open folder directory existing local files disk"
     },
+    "openFolderInNewWindow": {
+      "label": "Open folder in new window…",
+      "keywords": "open folder new window second project side by side"
+    },
     "underline": {
       "label": "Underline"
     },

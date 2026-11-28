@@ -75,7 +75,7 @@ fn at_login_requested(args: impl IntoIterator<Item = OsString>) -> bool {
         .any(|argument| argument == AT_LOGIN_FLAG)
 }
 
-fn appimage() -> Option<PathBuf> {
+pub(crate) fn appimage() -> Option<PathBuf> {
     if !cfg!(target_os = "linux") {
         return None;
     }

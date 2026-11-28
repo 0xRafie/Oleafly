@@ -241,6 +241,10 @@
       "label": "Ouvrir un dossier…",
       "keywords": "ouvrir dossier répertoire existant local fichiers disque"
     },
+    "openFolderInNewWindow": {
+      "label": "Ouvrir le dossier dans une nouvelle fenêtre…",
+      "keywords": "ouvrir dossier nouvelle fenêtre second projet"
+    },
     "underline": {
       "label": "Souligné"
     },

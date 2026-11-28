@@ -13,6 +13,7 @@ const OPEN_RECENT_PREFIX: &str = "open_recent:";
 const OPEN_RECENT_MENU: &str = "open_recent_menu";
 const FILE_MENU: &str = "file_menu";
 const OPEN_FOLDER_ITEM: &str = "open_folder";
+const NEW_WINDOW_ITEM: &str = "open_folder_in_new_window";
 const OPEN_FOLDER_ACCELERATOR: &str = "CmdOrCtrl+Shift+O";
 const RECENT_LIMIT: usize = 10;
 const VIEW_MENU: &str = "view_menu";
@@ -134,9 +135,12 @@ pub fn build<R: Runtime>(handle: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     let open_folder = MenuItemBuilder::with_id(OPEN_FOLDER_ITEM, t("menu.openFolder"))
         .accelerator(&accelerators.open_folder)
         .build(handle)?;
+    let new_window =
+        MenuItemBuilder::with_id(NEW_WINDOW_ITEM, t("menu.openFolderInNewWindow")).build(handle)?;
     let open_recent = recent_submenu(handle, &recent_projects())?;
     let file_menu = SubmenuBuilder::with_id(handle, FILE_MENU, t("menu.file"))
         .item(&open_folder)
+        .item(&new_window)
         .item(&open_recent)
         .build()?;
 
@@ -494,6 +498,14 @@ pub fn on_event<R: Runtime>(app: &AppHandle<R>, id: &str) {
         }
         "check_updates" => {
             let _ = app.emit("menu://check-updates", ());
+        }
+        NEW_WINDOW_ITEM => {
+            let app = app.clone();
+            tauri::async_runtime::spawn(async move {
+                if let Err(error) = crate::new_window::pick_and_launch(app).await {
+                    let _ = crate::project::append_app_log(error);
+                }
+            });
         }
         SETTINGS_ITEM => {
             crate::single_instance::reveal_main_window(app);

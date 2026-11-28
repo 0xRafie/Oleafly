@@ -21,6 +21,7 @@
     "toggleTerminal": "Afficher ou masquer le terminal",
     "file": "Fichier",
     "openFolder": "Ouvrir un dossier…",
+    "openFolderInNewWindow": "Ouvrir le dossier dans une nouvelle fenêtre…",
     "openRecent": "Ouvrir l'élément récent",
     "noRecent": "Aucun projet récent",
     "window": "Fenêtre",

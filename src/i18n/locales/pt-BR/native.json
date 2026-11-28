@@ -21,6 +21,7 @@
     "toggleTerminal": "Alternar terminal",
     "file": "Arquivo",
     "openFolder": "Abrir pasta…",
+    "openFolderInNewWindow": "Abrir pasta em nova janela…",
     "openRecent": "Abrir recentes",
     "noRecent": "Nenhum projeto recente",
     "window": "Janela",
