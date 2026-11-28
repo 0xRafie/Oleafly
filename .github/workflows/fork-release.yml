@@ -175,5 +175,13 @@ jobs:
         run: |
           set -euo pipefail
           gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/${{ needs.plan.outputs.release_id }}" -F draft=false -f make_latest=true -q .html_url
+          # Assets uploaded to a draft get API URLs in latest.json; point the feed
+          # at the public download links now that the release is out.
+          dir=$(mktemp -d)
+          gh release download "${{ needs.plan.outputs.tag }}" -R "$GITHUB_REPOSITORY" -p latest.json -D "$dir"
+          links=$(gh api "repos/$GITHUB_REPOSITORY/releases/${{ needs.plan.outputs.release_id }}" --jq '[.assets[]|{key:.url, value:.browser_download_url}]|from_entries')
+          jq --argjson links "$links" '.platforms |= map_values(.url = ($links[.url] // .url))' "$dir/latest.json" > "$dir/feed.json"
+          mv "$dir/feed.json" "$dir/latest.json"
+          gh release upload "${{ needs.plan.outputs.tag }}" -R "$GITHUB_REPOSITORY" --clobber "$dir/latest.json"
           sleep 10
           curl -fsSL "$FEED" | jq '{version, platforms: (.platforms | keys)}'
