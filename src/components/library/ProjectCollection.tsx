@@ -263,6 +263,7 @@ function ProjectMenuItems({
   const newWindowItem = (
     <Item
       data-testid="project-open-in-new-window"
+      disabled={isFolderProject(p) && !reachable}
       onClick={() =>
         void openProjectInNewWindow(p.id).catch((error: unknown) => logError("open project in new window", error))
       }
