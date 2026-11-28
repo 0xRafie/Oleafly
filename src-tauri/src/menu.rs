@@ -11,6 +11,31 @@ use crate::i18n::t_with;
 
 const OPEN_RECENT_PREFIX: &str = "open_recent:";
 const OPEN_RECENT_MENU: &str = "open_recent_menu";
+const OPEN_RECENT_NEW_WINDOW_PREFIX: &str = "open_recent_new_window:";
+
+/// A File submenu that lists the recent projects. Open Recent opens one here;
+/// Open Recent in New Window opens it in an extra window.
+struct RecentMenu {
+    id: &'static str,
+    label: &'static str,
+    item_prefix: &'static str,
+    empty_id: &'static str,
+}
+
+const RECENT_MENUS: [RecentMenu; 2] = [
+    RecentMenu {
+        id: OPEN_RECENT_MENU,
+        label: "menu.openRecent",
+        item_prefix: OPEN_RECENT_PREFIX,
+        empty_id: "open_recent_empty",
+    },
+    RecentMenu {
+        id: "open_recent_new_window_menu",
+        label: "menu.openRecentInNewWindow",
+        item_prefix: OPEN_RECENT_NEW_WINDOW_PREFIX,
+        empty_id: "open_recent_new_window_empty",
+    },
+];
 const FILE_MENU: &str = "file_menu";
 const OPEN_FOLDER_ITEM: &str = "open_folder";
 const NEW_WINDOW_ITEM: &str = "open_folder_in_new_window";
@@ -82,28 +107,29 @@ fn recent_projects() -> Vec<RecentProject> {
 
 fn recent_submenu<R: Runtime>(
     handle: &AppHandle<R>,
+    menu: &RecentMenu,
     recent: &[RecentProject],
 ) -> tauri::Result<Submenu<R>> {
-    let submenu =
-        SubmenuBuilder::with_id(handle, OPEN_RECENT_MENU, t("menu.openRecent")).build()?;
-    fill_recent_submenu(handle, &submenu, recent)?;
+    let submenu = SubmenuBuilder::with_id(handle, menu.id, t(menu.label)).build()?;
+    fill_recent_submenu(handle, &submenu, menu, recent)?;
     Ok(submenu)
 }
 
 fn fill_recent_submenu<R: Runtime>(
     handle: &AppHandle<R>,
     submenu: &Submenu<R>,
+    menu: &RecentMenu,
     recent: &[RecentProject],
 ) -> tauri::Result<()> {
     if recent.is_empty() {
-        let empty = MenuItemBuilder::with_id("open_recent_empty", t("menu.noRecent"))
+        let empty = MenuItemBuilder::with_id(menu.empty_id, t("menu.noRecent"))
             .enabled(false)
             .build(handle)?;
         return submenu.append(&empty);
     }
     for project in recent {
         let item = MenuItemBuilder::with_id(
-            format!("{OPEN_RECENT_PREFIX}{}", project.id),
+            format!("{}{}", menu.item_prefix, project.id),
             menu_label(&project.name),
         )
         .build(handle)?;
@@ -137,11 +163,14 @@ pub fn build<R: Runtime>(handle: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         .build(handle)?;
     let new_window =
         MenuItemBuilder::with_id(NEW_WINDOW_ITEM, t("menu.openFolderInNewWindow")).build(handle)?;
-    let open_recent = recent_submenu(handle, &recent_projects())?;
+    let recent = recent_projects();
+    let open_recent = recent_submenu(handle, &RECENT_MENUS[0], &recent)?;
+    let open_recent_new_window = recent_submenu(handle, &RECENT_MENUS[1], &recent)?;
     let file_menu = SubmenuBuilder::with_id(handle, FILE_MENU, t("menu.file"))
         .item(&open_folder)
         .item(&new_window)
         .item(&open_recent)
+        .item(&open_recent_new_window)
         .build()?;
 
     let app_menu = SubmenuBuilder::with_id(handle, APP_MENU, t("menu.app"))
@@ -235,6 +264,11 @@ pub struct RecentProject {
     name: String,
 }
 
+fn recent_new_window_target(id: &str) -> Option<&str> {
+    id.strip_prefix(OPEN_RECENT_NEW_WINDOW_PREFIX)
+        .filter(|project_id| crate::paths::validate_project_id(project_id).is_ok())
+}
+
 fn recent_target(id: &str) -> Option<&str> {
     id.strip_prefix(OPEN_RECENT_PREFIX)
         .filter(|project_id| crate::paths::validate_project_id(project_id).is_ok())
@@ -276,21 +310,27 @@ pub fn set_recent_projects(app: AppHandle, projects: Vec<RecentProject>) -> Resu
     {
         let handle = app.clone();
         app.run_on_main_thread(move || {
-            let Some(submenu) = handle
+            let Some(file) = handle
                 .menu()
                 .and_then(|menu| menu.get(FILE_MENU))
-                .and_then(|item| item.as_submenu().cloned())
-                .and_then(|file| file.get(OPEN_RECENT_MENU))
                 .and_then(|item| item.as_submenu().cloned())
             else {
                 return;
             };
-            if let Ok(items) = submenu.items() {
-                for item in items {
-                    let _ = submenu.remove(&item);
+            for menu in &RECENT_MENUS {
+                let Some(submenu) = file
+                    .get(menu.id)
+                    .and_then(|item| item.as_submenu().cloned())
+                else {
+                    continue;
+                };
+                if let Ok(items) = submenu.items() {
+                    for item in items {
+                        let _ = submenu.remove(&item);
+                    }
                 }
+                let _ = fill_recent_submenu(&handle, &submenu, menu, &recent);
             }
-            let _ = fill_recent_submenu(&handle, &submenu, &recent);
         })
         .map_err(|error| error.to_string())
     }
@@ -486,6 +526,13 @@ pub fn on_event<R: Runtime>(app: &AppHandle<R>, id: &str) {
             return;
         }
         let _ = app.emit(event, ());
+        return;
+    }
+    if let Some(project_id) = recent_new_window_target(id) {
+        if let Err(error) = crate::new_window::launch(crate::new_window::Opens::Project(project_id))
+        {
+            let _ = crate::project::append_app_log(error);
+        }
         return;
     }
     if let Some(project_id) = recent_target(id) {
@@ -693,6 +740,20 @@ mod tests {
         assert_eq!(recent_target("open_recent:../escape"), None);
         assert_eq!(recent_target("open_recent:"), None);
         assert_eq!(recent_target("open_folder"), None);
+    }
+
+    #[test]
+    fn open_recent_in_new_window_names_its_project_and_nothing_else() {
+        assert_eq!(
+            recent_new_window_target("open_recent_new_window:thesis-1"),
+            Some("thesis-1")
+        );
+        assert_eq!(
+            recent_new_window_target("open_recent_new_window:../escape"),
+            None
+        );
+        assert_eq!(recent_new_window_target("open_recent:thesis-1"), None);
+        assert_eq!(recent_target("open_recent_new_window:thesis-1"), None);
     }
 
     #[test]

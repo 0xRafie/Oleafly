@@ -23,6 +23,7 @@
     "openFolder": "打开文件夹…",
     "openFolderInNewWindow": "在新窗口中打开文件夹…",
     "openRecent": "最近打开",
+    "openRecentInNewWindow": "在新窗口中打开最近使用",
     "noRecent": "没有最近的项目",
     "window": "窗口",
     "minimize": "最小化",
