@@ -75,8 +75,10 @@ const limits = {
   // GitLab, Codeberg, Gitea and Forgejo logos the remote menu shows (4.2 KB of
   // it). The Dropbox and Google Drive logos moved to the Cloud tab and left the
   // entry. The entry measures 4,657,262 bytes with them.
-  largestJavaScript: 5_150_000,
-  entryJavaScript: 5_150_000,
+  // +1 KB for Open in New Window: the menu entries, the library card item and
+  // the startup check that opens a project in an extra window.
+  largestJavaScript: 5_151_000,
+  entryJavaScript: 5_151_000,
   // The selectable preview lazily loads pdf.js' official viewer helpers for
   // link actions and tagged-PDF structure. Keep narrow headroom above that
   // independently emitted 180 KB chunk without relaxing the startup gate.
