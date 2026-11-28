@@ -2,6 +2,7 @@ import { i18n } from "@/i18n";
 import { check, type DownloadEvent, type Update } from "@tauri-apps/plugin-updater";
 import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
+import { inExtraWindow } from "@/lib/extra-window";
 import { logError } from "@/lib/log";
 import { useUpdatesStore } from "@/store/updates";
 
@@ -104,11 +105,6 @@ export async function openUpdateWindow(opts: { manual?: boolean } = {}): Promise
   void window.once("tauri://error", (event) => {
     void logError("updater", event.payload);
   });
-}
-
-/** True in a window opened with Open Folder in New Window: updates belong to the first one. */
-function inExtraWindow(): boolean {
-  return (globalThis as { __OLEAFLY_EXTRA_WINDOW__?: boolean }).__OLEAFLY_EXTRA_WINDOW__ === true;
 }
 
 export function checkForUpdatesOnStartup(): void {
