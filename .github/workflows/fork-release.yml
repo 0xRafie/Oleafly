@@ -53,6 +53,18 @@ jobs:
           if [ -n "$REF" ]; then mode=ref target="$REF"
           else mode=tag target=$(gh release view -R Oleafly/Oleafly --json tagName -q .tagName)
           fi
+          # Upstream multi-window (Oleafly/Oleafly#587, commit 574359a2e) replaces this fork. Once an official
+          # release has it, stop building and open one issue telling the owner to go back to the official app.
+          if [ "$mode" = tag ]; then
+            git fetch -q --force --tags https://github.com/Oleafly/Oleafly.git main
+            if git merge-base --is-ancestor 574359a2e4fddc854129d79539acd4bc7618d0f4 "$target"; then
+              title="Official Oleafly $target has multi-window: switch back to the official app"
+              if [ -z "$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number -q '.[].number')" ]; then
+                gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "Oleafly $target includes Open several projects at once (Oleafly/Oleafly#587), so this fork is no longer needed. Install the official build from https://github.com/Oleafly/Oleafly/releases/tag/$target over /Applications/Oleafly.app (same ~/.oleafly library), then disable the Fork release workflow. Fork builds stop here; installed fork builds won't update any more."
+              fi
+              echo "build=false" >> "$GITHUB_OUTPUT"; echo "::notice::$title"; exit 0
+            fi
+          fi
           if ! version=$(bash "$RUNNER_TEMP/prepare-source.sh" "$mode" "$target" | tail -1); then
             title="Fork release: the Open in New Window commits don't apply to $target"
             if [ -n "$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "$title in:title" --json number -q '.[].number')" ]; then
