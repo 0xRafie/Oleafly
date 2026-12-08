@@ -4,7 +4,9 @@
 #   prepare-source.sh ref <fork-branch>    a fork branch as it is
 # Prints the app version on the last line.
 set -euo pipefail
-mode=$1 target=$2 feature=feat/open-in-new-window
+# The feature branch is never force-pushed: when it stops applying to a new upstream
+# release, port it to a new branch named after that release and point this at it.
+mode=$1 target=$2 feature=feat/open-in-new-window-v0.4.14
 git config user.name "fork-release"
 git config user.email "fork-release@users.noreply.github.com"
 git remote get-url upstream >/dev/null 2>&1 || git remote add upstream https://github.com/Oleafly/Oleafly.git
