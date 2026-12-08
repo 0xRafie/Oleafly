@@ -55,9 +55,11 @@ jobs:
           fi
           if ! version=$(bash "$RUNNER_TEMP/prepare-source.sh" "$mode" "$target" | tail -1); then
             title="Fork release: the Open in New Window commits don't apply to $target"
-            if [ -z "$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "$title in:title" --json number -q '.[].number')" ]; then
-              gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "Cherry-picking feat/open-in-new-window onto $target failed. Rebase the branch on $target and run this workflow again. Installed fork builds stay on their current version until then."
+            if [ -n "$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "$title in:title" --json number -q '.[].number')" ]; then
+              # Already reported: pass quietly so the 6-hourly schedule doesn't send a failure email each run.
+              echo "build=false" >> "$GITHUB_OUTPUT"; echo "::notice::$title (issue already open)"; exit 0
             fi
+            gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "Cherry-picking the feature branch named in .github/fork/prepare-source.sh onto $target failed. Port the commits to a new branch on $target (no force-push), point prepare-source.sh at it, and run this workflow again. Installed fork builds stay on their current version until then."
             exit 1
           fi
           tag="v$version-nw"
